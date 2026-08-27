@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitcoin-Monero Privacy Jumper | Cross-Chain Obfuscation</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- TOP NAVIGATION & STATUS BAR -->
+        <header class="top-nav">
+            <div class="logo-area">
+                <div class="logo-icon">⚡</div>
+                <div class="logo-title">
+                    <h1>BITCOIN-MONERO <span>PRIVACY JUMPER</span></h1>
+                    <p class="subtitle">Enrutamiento Estricto por Tor &bull; Swaps Cross-Chain &bull; Anti-Heurísticas</p>
+                </div>
+            </div>
+
+            <div class="status-bar">
+                <div class="status-badge" id="tor-badge">
+                    <span class="status-dot green" id="tor-dot"></span>
+                    <span class="status-label">Tor:</span>
+                    <span class="status-val" id="tor-status-text">SOCKS5 Conectado</span>
+                </div>
+
+                <div class="status-badge">
+                    <span class="status-label">IP Circuito:</span>
+                    <span class="status-val mono" id="circuit-ip">Verificando...</span>
+                </div>
+
+                <div class="status-badge simulation-badge" id="sim-badge">
+                    <span class="status-dot blue"></span>
+                    <span class="status-label">Modo:</span>
+                    <span class="status-val" id="mode-text">SIMULACIÓN</span>
+                </div>
+
+                <button class="btn-killswitch" id="btn-killswitch" title="Activar Kill-Switch de Emergencia">
+                    🚨 KILL-SWITCH
+                </button>
+            </div>
+        </header>
+
+        <!-- KILLSWITCH ALERT BANNER (HIDDEN BY DEFAULT) -->
+        <div class="killswitch-banner hidden" id="killswitch-banner">
+            <div class="banner-content">
+                <strong>🚨 KILL-SWITCH DE TOR ACTIVADO:</strong>
+                <span id="killswitch-reason">La conexión Tor se ha interrumpido o ha sido detenida por seguridad.</span>
+            </div>
+            <button class="btn-reset-ks" id="btn-reset-ks">Verificar Tor y Reanudar</button>
+        </div>
+
+        <!-- 5-STEP VISUAL PROGRESS PIPELINE -->
+        <section class="pipeline-section">
+            <div class="pipeline-container">
+                <div class="step-card" id="card-step-1">
+                    <div class="step-num">01</div>
+                    <div class="step-details">
+                        <h4>Depósito Origen</h4>
+                        <p>Monitoreo BTC</p>
+                    </div>
+                    <div class="step-icon">📥</div>
+                </div>
+                <div class="pipeline-arrow">&rarr;</div>
+
+                <div class="step-card" id="card-step-2">
+                    <div class="step-num">02</div>
+                    <div class="step-details">
+                        <h4>Primer Salto</h4>
+                        <p>BTC &rarr; XMR (Wallet A)</p>
+                    </div>
+                    <div class="step-icon">🔄</div>
+                </div>
+                <div class="pipeline-arrow">&rarr;</div>
+
+                <div class="step-card" id="card-step-3">
+                    <div class="step-num">03</div>
+                    <div class="step-details">
+                        <h4>Desvío 3% / 97%</h4>
+                        <p>RingCT &rarr; Wallet B</p>
+                    </div>
+                    <div class="step-icon">🛡️</div>
+                </div>
+                <div class="pipeline-arrow">&rarr;</div>
+
+                <div class="step-card" id="card-step-4">
+                    <div class="step-num">04</div>
+                    <div class="step-details">
+                        <h4>Segundo Salto</h4>
+                        <p>XMR (B) &rarr; BTC Hub</p>
+                    </div>
+                    <div class="step-icon">🔁</div>
+                </div>
+                <div class="pipeline-arrow">&rarr;</div>
+
+                <div class="step-card" id="card-step-5">
+                    <div class="step-num">05</div>
+                    <div class="step-details">
+                        <h4>Distribución</h4>
+                        <p>Aleatoria a 5 BTC</p>
+                    </div>
+                    <div class="step-icon">📤</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN WORKSPACE: 2 COLUMNS -->
+        <main class="main-grid">
+            <!-- LEFT COLUMN: INPUT CONTROLS -->
+            <section class="card config-card">
+                <div class="card-header">
+                    <h2>⚙️ Configuración del Flujo</h2>
+                    <span class="card-badge" id="workflow-state-badge">IDLE</span>
+                </div>
+
+                <form id="jumper-form" onsubmit="return false;">
+                    <!-- 1. Origin BTC -->
+                    <div class="form-group">
+                        <label for="origin-btc">
+                            <span>1. Dirección BTC de Origen:</span>
+                            <span class="validation-tag" id="val-origin-btc"></span>
+                        </label>
+                        <input type="text" id="origin-btc" class="mono input-box" placeholder="bc1q... o 1... o 3..." required>
+                    </div>
+
+                    <!-- Amount BTC -->
+                    <div class="form-group">
+                        <label for="amount-btc">Monto Total en BTC a Mezclar:</label>
+                        <div class="input-with-addon">
+                            <input type="number" step="0.00000001" min="0.0001" id="amount-btc" class="mono input-box" placeholder="0.25000000" value="0.10000000" required>
+                            <span class="addon">BTC</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. External XMR Address -->
+                    <div class="form-group">
+                        <label for="external-xmr">
+                            <span>2. Dirección XMR Externa (Desvío 3% Tarifa/Respaldo):</span>
+                            <span class="validation-tag" id="val-external-xmr"></span>
+                        </label>
+                        <input type="text" id="external-xmr" class="mono input-box" placeholder="4... o 8... (Monero Address)" required>
+                    </div>
+
+                    <!-- 3. Five Destination BTC Addresses -->
+                    <div class="form-group">
+                        <div class="dst-header">
+                            <label>3. Cinco (5) Direcciones BTC de Destino Final:</label>
+                            <button type="button" class="btn-subtle" id="btn-fill-demo">🧪 Autollenar Demo</button>
+                        </div>
+                        <div class="dst-list" id="dst-inputs-container">
+                            <div class="dst-row">
+                                <span class="dst-num">#1</span>
+                                <input type="text" class="mono input-box dst-btc-input" placeholder="bc1q... Destino 1">
+                                <span class="dst-val-indicator"></span>
+                            </div>
+                            <div class="dst-row">
+                                <span class="dst-num">#2</span>
+                                <input type="text" class="mono input-box dst-btc-input" placeholder="bc1q... Destino 2">
+                                <span class="dst-val-indicator"></span>
+                            </div>
+                            <div class="dst-row">
+                                <span class="dst-num">#3</span>
+                                <input type="text" class="mono input-box dst-btc-input" placeholder="bc1q... Destino 3">
+                                <span class="dst-val-indicator"></span>
+                            </div>
+                            <div class="dst-row">
+                                <span class="dst-num">#4</span>
+                                <input type="text" class="mono input-box dst-btc-input" placeholder="bc1q... Destino 4">
+                                <span class="dst-val-indicator"></span>
+                            </div>
+                            <div class="dst-row">
+                                <span class="dst-num">#5</span>
+                                <input type="text" class="mono input-box dst-btc-input" placeholder="bc1q... Destino 5">
+                                <span class="dst-val-indicator"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RANDOM DISTRIBUTION PREVIEW -->
+                    <div class="distribution-preview-box">
+                        <div class="preview-header">
+                            <h4>📊 Vista Previa de Distribución Aleatoria (Dirichlet):</h4>
+                            <button type="button" class="btn-refresh" id="btn-preview-dist" title="Recalcular pesos aleatorios">🎲 Aleatorizar</button>
+                        </div>
+                        <div class="progress-multi" id="dist-bars-container">
+                            <!-- Injected dynamically -->
+                        </div>
+                        <div class="dist-breakdown" id="dist-text-container">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- MASTER PASSPHRASE (FOR IN-MEMORY & ENCRYPTED RECOVERY) -->
+                    <div class="form-group">
+                        <label for="master-pwd">Contraseña de Sesión (Cifrado AES-256-GCM / Argon2id en RAM):</label>
+                        <input type="password" id="master-pwd" class="input-box" value="CypherpunkSecret2026!" required>
+                    </div>
+
+                    <!-- ACTION BUTTONS -->
+                    <div class="action-buttons">
+                        <button type="button" class="btn-primary" id="btn-start-jump">🚀 INICIAR SALTO ANÓNIMO</button>
+                        <button type="button" class="btn-secondary hidden" id="btn-pause-jump">⏸ Pausar</button>
+                        <button type="button" class="btn-secondary hidden" id="btn-resume-jump">▶ Reanudar</button>
+                        <button type="button" class="btn-danger hidden" id="btn-abort-jump">⏹ Abortar</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- RIGHT COLUMN: TELEMETRY, FLOW STATUS & TERMINAL LOGS -->
+            <section class="right-column">
+                <!-- LIVE FLOW TELEMETRY -->
+                <div class="card telemetry-card">
+                    <div class="card-header">
+                        <h2>📡 Telemetría y Máquina de Estados</h2>
+                        <div class="circuit-tag" id="active-circuit-tag">Circuito: Tor Activo</div>
+                    </div>
+
+                    <div class="telemetry-grid">
+                        <div class="telemetry-item">
+                            <span class="label">Paso Activo:</span>
+                            <span class="val" id="tele-active-step">Esperando inicio</span>
+                        </div>
+                        <div class="telemetry-item">
+                            <span class="label">Retraso Gaussiano:</span>
+                            <span class="val highlight" id="tele-delay-countdown">0.0s</span>
+                        </div>
+                        <div class="telemetry-item">
+                            <span class="label">Saldo XMR A (Total):</span>
+                            <span class="val mono" id="tele-xmr-a">0.000000000000 XMR</span>
+                        </div>
+                        <div class="telemetry-item">
+                            <span class="label">Desvío 3% XMR Externo:</span>
+                            <span class="val mono text-amber" id="tele-xmr-fee">0.000000000000 XMR</span>
+                        </div>
+                        <div class="telemetry-item">
+                            <span class="label">Salto 97% XMR Wallet B:</span>
+                            <span class="val mono text-cyan" id="tele-xmr-b">0.000000000000 XMR</span>
+                        </div>
+                        <div class="telemetry-item">
+                            <span class="label">BTC Final a Distribuir:</span>
+                            <span class="val mono text-green" id="tele-btc-final">0.00000000 BTC</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- REAL-TIME TERMINAL CONSOLE -->
+                <div class="card terminal-card">
+                    <div class="card-header">
+                        <h2>💻 Terminal de Eventos en Tiempo Real (WebSocket)</h2>
+                        <button class="btn-subtle" id="btn-clear-logs">Limpiar</button>
+                    </div>
+                    <div class="terminal-body" id="terminal-logs">
+                        <div class="log-line info">
+                            <span class="log-time">[00:00:00]</span>
+                            <span class="log-level">[SISTEMA]</span>
+                            <span class="log-msg">Iniciando Bitcoin-Monero Privacy Jumper v1.0.0...</span>
+                        </div>
+                        <div class="log-line success">
+                            <span class="log-time">[00:00:01]</span>
+                            <span class="log-level">[TOR]</span>
+                            <span class="log-msg">Enrutamiento SOCKS5 inicializado en puerto 9050. Kill-Switch armado.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <p>Bitcoin &bull; Monero Privacy Jumper &mdash; Autonomía Total, Cero Fugas de IP, Criptografía Local</p>
+        </footer>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
